@@ -68,6 +68,7 @@ const NEVER_CLEAR = new Set(["minecraft:player", "minecraft:thrown_trident", "mi
     "minecraft:bee", "minecraft:allay", "minecraft:leash_knot", "minecraft:painting", "minecraft:item_frame", "minecraft:glow_item_frame",
     "minecraft:npc", "minecraft:happy_ghast", "minecraft:nautilus", "minecraft:zombie_nautilus", "minecraft:armadillo"]);
 let clearAt = 0;          // 0 = no countdown running
+let clearManual = false;  // countdown started by staff: TPS recovery does not cancel it
 let lastClear = 0;
 let notified = new Set();
 let recovered = 0;
@@ -96,7 +97,8 @@ system.runInterval(() => {
     samples.push(tps);
     if (samples.length > 60) samples.shift();
     autoClearCheck(tps);
-    if (on("alerts") && samples.length >= 5 && tps < LOW_TPS && now - lastAlert > ALERT_COOLDOWN_MS) {
+    // alert when the TPS stays low (average of the last 5 s), not on a single slow second such as a world save
+    if (on("alerts") && samples.length >= 5 && avg(samples.slice(-5)) < LOW_TPS && now - lastAlert > ALERT_COOLDOWN_MS) {
         lastAlert = now;
         const res = scan();
         const ents = statsText();
@@ -180,13 +182,14 @@ system.beforeEvents.startup.subscribe((init) => {
         }
         if (action === "clear") {
             if (clearAt) return ok("§8[§bLag§8]§7 A clear is already counting down.");
-            startCountdown("a staff member started a clear");
+            startCountdown("a staff member started a clear", true);
             return ok("§8[§bLag§8]§7 Clear countdown started.");
         }
         if (action === "cancel") {
             if (!clearAt) return ok("§8[§bLag§8]§7 No clear is running.");
-            clearAt = 0; notified = new Set();
-            world.sendMessage("§8[§bLag§8]§a Clear cancelled by staff.");
+            clearAt = 0; notified = new Set(); clearManual = false;
+            lastClear = Date.now();   // cooldown, so an automatic clear does not start again right away
+            try { world.sendMessage("§8[§bLag§8]§a Clear cancelled by staff."); } catch { }
             return ok("§8[§bLag§8]§7 Cancelled.");
         }
         // tp
@@ -275,8 +278,9 @@ function enforceCaps() {
 system.runInterval(() => { try { if (on("mobcap")) enforceCaps(); } catch (e) { console.warn(`[Lag] cap error: ${e}`); } }, CAP.everyTicks);
 
 // ---- auto clear implementation ----
-function startCountdown(why) {
+function startCountdown(why, manual = false) {
     clearAt = Date.now() + AUTO.countdownSeconds * 1000;
+    clearManual = manual;
     notified = new Set();
     for (const s of AUTO.notifyAt) if (s >= AUTO.countdownSeconds) notified.add(s);
     recovered = 0;
@@ -289,9 +293,10 @@ function announce(secs) {
     try { world.sendMessage(`§8[§bLag§8]§e Clearing ${what} in §c${secs}§e second${secs === 1 ? "" : "s"}. §7Pick up what you want to keep!`); } catch { }
 }
 
+// non-player entities in all dimensions
 function totalEntities() {
     let n = 0;
-    for (const d of DIMS) { try { n += world.getDimension(d).getEntities().length; } catch { } }
+    for (const d of DIMS) { try { n += world.getDimension(d).getEntities({ excludeTypes: ["minecraft:player"] }).length; } catch { } }
     return n;
 }
 
@@ -308,6 +313,7 @@ function autoClearCheck(tps) {
         startCountdown(`TPS ${avg(recent).toFixed(1)} with ${n} entities`);
         return;
     }
+    if (clearManual) return;   // a staff clear runs to the end (or /zc:lag cancel); the 5-tick timer counts it down
     if (tps >= AUTO.cancelAboveTps) recovered++; else recovered = 0;
     if (recovered >= 5) {
         clearAt = 0; notified = new Set(); lastClear = now;
@@ -327,7 +333,7 @@ function runCountdownTick() {
         if (hit) announce(left);
         return;
     }
-    clearAt = 0; notified = new Set(); lastClear = Date.now();
+    clearAt = 0; notified = new Set(); clearManual = false; lastClear = Date.now();
     doClear();
 }
 
@@ -350,7 +356,7 @@ function doClear() {
         for (const e of ents) {
             try {
                 const id = e.typeId;
-                if (!id.startsWith("minecraft:") || NEVER_CLEAR.has(id)) continue;
+                if (!id.startsWith("minecraft:") || NEVER_CLEAR.has(id) || id === "minecraft:item" || id === "minecraft:xp_orb") continue;
                 if (!e.getComponent("minecraft:health")) continue;      // only living things
                 if (keepMob(e)) continue;
                 if (ANIMALS.has(id)) {

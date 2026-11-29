@@ -41,7 +41,7 @@ function chainLength(start, dim) {
 
 function* checkNearPlayer(player, dim) {
     const pos = player.location;
-    let n = 0;
+    let n = 0, removed = 0, first = null;
     for (let x = -NEAR_RANGE; x <= NEAR_RANGE; x++) {
         for (let y = -8; y <= 8; y++) {
             for (let z = -NEAR_RANGE; z <= NEAR_RANGE; z++) {
@@ -53,10 +53,14 @@ function* checkNearPlayer(player, dim) {
                 if (len > MAX_CHAIN) {
                     const loc = block.location;
                     try { block.setPermutation(BlockPermutation.resolve("minecraft:air")); } catch { continue; }
-                    try { player.sendMessage(`§cRedstone line too long (over ${MAX_CHAIN}) at ${key(loc)}: removed.`); } catch { }
+                    removed++; if (!first) first = key(loc);
                 }
             }
         }
+    }
+    // one message per sweep (a long line is removed block by block, which used to send one message per block)
+    if (removed && player.isValid) {
+        try { player.sendMessage(`§cRedstone line too long (over ${MAX_CHAIN}) at ${first}: removed ${removed} block${removed === 1 ? "" : "s"}.`); } catch { }
     }
 }
 

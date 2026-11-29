@@ -1,4 +1,4 @@
-# ZephyCube AntiLag 1.5.2
+# ZephyCube AntiLag 1.5.3
 
 Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and removes over-long redstone lines. TPS is measured from real time.
 
@@ -20,8 +20,8 @@ Never cleared: players, thrown tridents, villagers, zombie villagers, wandering 
 | `/zc:lag` | operators | Show TPS now, average and minimum |
 | `/zc:lag list` | operators | Scan chunks by entity load (top 10) |
 | `/zc:lag tp <n>` | operators | Teleport to hotspot n of the last list |
-| `/zc:lag clear` | operators | Start the clear countdown now (works with `autoclear` off) |
-| `/zc:lag cancel` | operators | Cancel a running countdown |
+| `/zc:lag clear` | operators | Start the clear countdown now (works with `autoclear` off; not cancelled when TPS recovers, only by `/zc:lag cancel`) |
+| `/zc:lag cancel` | operators | Cancel a running countdown (starts the 5 min cooldown) |
 | `/zc:lagmodules [module] [on\|off]` | operators | Open the modules menu, or turn one module on or off |
 
 ## Tags
