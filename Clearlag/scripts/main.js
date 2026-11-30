@@ -4,7 +4,7 @@ import { defineModules } from './modules.js';
 import { startAntiRedstone } from './antiredstone.js';
 
 // Modules (/zc:lagmodules opens a menu; /zc:lagmodules <module> off also works):
-const on = defineModules("wl", "zc:lagmodules", "AntiLag", [
+const on = defineModules("wl", "zc:lagmodules", "Clearlag", [
     { key: "alerts", name: "Low-TPS alerts", label: "low-TPS chat alert to players with the zc:lag_alert tag" },
     { key: "mobcap", name: "Mob cap per chunk", label: "per-chunk mob cap (stops piglin/mob farms from lagging the server)" },
     { key: "autoclear", name: "Automatic clear on low TPS", label: "automatic mob and item clear on sustained low TPS (manual /zc:lag clear still works)" },
@@ -20,7 +20,7 @@ function hasPermTag(player, key, bit) {
     return false;
 }
 
-// ZephyCube AntiLag. Bedrock scripts cannot read per-chunk tick time, so chunks are ranked by
+// Clearlag (formerly ZephyCube AntiLag). Bedrock scripts cannot read per-chunk tick time, so chunks are ranked by
 // what usually causes lag: entity load (weighted by type). TPS is measured from real time.
 const ALERT_TAG = "zc:lag_alert";
 const LOW_TPS = 16;
@@ -103,7 +103,7 @@ system.runInterval(() => {
         const res = scan();
         const ents = statsText();
         const top = res.slice(0, 3).map(h => `${h.dim.replace("minecraft:", "")} ${h.cx * 16 + 8}, ${h.cz * 16 + 8} (${h.count} ent)`).join(" | ");
-        console.warn(`[Lag] TPS ${tps.toFixed(1)}. Entities: ${ents}. Top chunks: ${top}`);
+        console.warn(`[Clearlag] TPS ${tps.toFixed(1)}. Entities: ${ents}. Top chunks: ${top}`);
         for (const p of world.getAllPlayers()) {
             try { if (hasPermTag(p, "lag_alert", 10)) p.sendMessage(`§8[§bLag§8]§c TPS ${tps.toFixed(1)}. §7Entities: ${ents}. Top chunks: ${top}. §8/zc:lag list`); } catch { }
         }
@@ -265,7 +265,7 @@ function enforceCaps() {
                         }
                     } catch { }
                     const msg = `Mob cap: removed ${n} ${type.replace("minecraft:", "")} (cap ${cap} within ${CAP.radius} blocks) in ${dimId.replace("minecraft:", "")} near ${Math.floor(first.x)}, ${Math.floor(first.z)} | nearest player: ${near}`;
-                    console.warn(`[Lag] ${msg}`);
+                    console.warn(`[Clearlag] ${msg}`);
                     for (const p of world.getAllPlayers()) {
                         try { if (hasPermTag(p, "lag_alert", 10)) p.sendMessage(`\u00a78[\u00a7bLag\u00a78]\u00a7e ${msg}`); } catch { }
                     }
@@ -275,7 +275,7 @@ function enforceCaps() {
     }
     if (capAlerted.size > 500) capAlerted.clear();
 }
-system.runInterval(() => { try { if (on("mobcap")) enforceCaps(); } catch (e) { console.warn(`[Lag] cap error: ${e}`); } }, CAP.everyTicks);
+system.runInterval(() => { try { if (on("mobcap")) enforceCaps(); } catch (e) { console.warn(`[Clearlag] cap error: ${e}`); } }, CAP.everyTicks);
 
 // ---- auto clear implementation ----
 function startCountdown(why, manual = false) {
@@ -284,7 +284,7 @@ function startCountdown(why, manual = false) {
     notified = new Set();
     for (const s of AUTO.notifyAt) if (s >= AUTO.countdownSeconds) notified.add(s);
     recovered = 0;
-    console.warn(`[Lag] Clear countdown started (${why}).`);
+    console.warn(`[Clearlag] Clear countdown started (${why}).`);
     announce(AUTO.countdownSeconds);
 }
 
@@ -309,7 +309,7 @@ function autoClearCheck(tps) {
         if (avg(recent) >= AUTO.triggerTps) return;
         if (world.getAllPlayers().length === 0) return;
         const n = totalEntities();
-        if (n < AUTO.minEntities) { lastClear = now - AUTO.cooldownMs + 60000; console.warn(`[Lag] Low TPS but only ${n} entities: no clear.`); return; }
+        if (n < AUTO.minEntities) { lastClear = now - AUTO.cooldownMs + 60000; console.warn(`[Clearlag] Low TPS but only ${n} entities: no clear.`); return; }
         startCountdown(`TPS ${avg(recent).toFixed(1)} with ${n} entities`);
         return;
     }
@@ -370,13 +370,13 @@ function doClear() {
         }
     }
     const msg = `Cleared ${mobs} mobs and ${items} ground items.`;
-    console.warn(`[Lag] ${msg} Entities before ${before}.`);
+    console.warn(`[Clearlag] ${msg} Entities before ${before}.`);
     try { world.sendMessage(`§8[§bLag§8]§a ${msg}`); } catch { }
     // report the TPS a few seconds later
     system.runTimeout(() => {
         try {
             const last = samples[samples.length - 1] ?? 20;
-            console.warn(`[Lag] After the clear: TPS ${last.toFixed(1)}, entities ${totalEntities()}.`);
+            console.warn(`[Clearlag] After the clear: TPS ${last.toFixed(1)}, entities ${totalEntities()}.`);
         } catch { }
     }, 100);
 }

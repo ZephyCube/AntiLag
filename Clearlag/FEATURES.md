@@ -1,4 +1,4 @@
-# ZephyCube AntiLag 1.5.3
+# Clearlag 1.6.0
 
 Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and removes over-long redstone lines. TPS is measured from real time.
 
