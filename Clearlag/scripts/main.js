@@ -1,15 +1,18 @@
 import "./style.js";
 import { world, system, Player, CommandPermissionLevel, CustomCommandStatus, CustomCommandParamType } from '@minecraft/server';
 import { defineModules } from './modules.js';
+import { announcePerms } from './registry.js';
 import { startAntiRedstone } from './antiredstone.js';
 
-// Modules (/zc:lagmodules opens a menu; /zc:lagmodules <module> off also works):
+// Modules (/zc:lagmodules opens a menu of categories, then their switches; /zc:lagmodules <module> off also works):
 const on = defineModules("wl", "zc:lagmodules", "Clearlag", [
-    { key: "alerts", name: "Low-TPS alerts", label: "low-TPS chat alert to players with the zc:lag_alert tag" },
-    { key: "mobcap", name: "Mob cap per chunk", label: "per-chunk mob cap (stops piglin/mob farms from lagging the server)" },
-    { key: "autoclear", name: "Automatic clear on low TPS", label: "automatic mob and item clear on sustained low TPS (manual /zc:lag clear still works)" },
-    { key: "antiredstone", name: "Anti-redstone (long lines)", label: "removes redstone lines longer than 30 blocks near players (every 5 s)" },
+    { key: "alerts", category: "Alerts", name: "Low-TPS alerts", label: "low-TPS chat alert to players with the zc:lag_alert tag" },
+    { key: "mobcap", category: "Clearing", name: "Mob cap per chunk", label: "per-chunk mob cap (stops piglin/mob farms from lagging the server)" },
+    { key: "autoclear", category: "Clearing", name: "Automatic clear on low TPS", label: "automatic mob and item clear on sustained low TPS (manual /zc:lag clear still works)" },
+    { key: "antiredstone", category: "Redstone", name: "Anti-redstone (long lines)", label: "removes redstone lines longer than 30 blocks near players (every 5 s)" },
 ]);
+// permissions shown in /zc:perms (Essentials)
+announcePerms("Clearlag", [{ tag: "zc:lag_alert", bit: 10, label: "Lag alerts: low TPS and mob cap messages" }]);
 
 // Bypass/alert tags: the single tag (e.g. zc:border_bypass) or the AdminTools bitmask tag zc:p.<hex> (bit 10 = lag_alert).
 function hasPermTag(player, key, bit) {
