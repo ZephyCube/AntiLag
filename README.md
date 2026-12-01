@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.png" alt="ZephyCube" width="160"></p>
 
-# Clearlag v1.6.0
+# Clearlag v1.7.0
 
 Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and removes over-long redstone lines. TPS is measured from real time.
 
@@ -9,10 +9,10 @@ Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and re
 
 ## Install
 
-Download `Clearlag-v1.6.0-BP.mcaddon` (behavior pack; this add-on has no resource pack) or `Clearlag-v1.6.0.mcpack` from the Releases page and open it. Or install by hand: copy the `Clearlag` folder into your world's `behavior_packs` folder and add its `uuid` and `version` (from `manifest.json`) to the world's `world_behavior_packs.json`. Needs `@minecraft/server` 2.8.0 and `@minecraft/server-ui` 2.0.0.
+Download `Clearlag-v1.7.0-BP.mcaddon` (behavior pack; this add-on has no resource pack) or `Clearlag-v1.7.0.mcpack` from the Releases page and open it. Or install by hand: copy the `Clearlag` folder into your world's `behavior_packs` folder and add its `uuid` and `version` (from `manifest.json`) to the world's `world_behavior_packs.json`. Needs `@minecraft/server` 2.8.0 and `@minecraft/server-ui` 2.0.0.
 
 ## Features (modules)
-`/zc:lagmodules` opens a menu with a switch per module (from the console it lists them); `/zc:lagmodules <module> on|off` also works. Saved in the world.
+`/zc:lagmodules` opens a menu of categories (Alerts, Clearing, Redstone); pick one to get a switch per module in it (from the console it lists them); `/zc:lagmodules <module> on|off` also works. Saved in the world. Its permission tags show up in the Essentials `/zc:perms` menu and its menu in `/zc:modules` (when Essentials is installed).
 
 | Module | What it does |
 | --- | --- |
@@ -31,7 +31,7 @@ Never cleared: players, thrown tridents, villagers, zombie villagers, wandering 
 | `/zc:lag tp <n>` | operators | Teleport to hotspot n of the last list |
 | `/zc:lag clear` | operators | Start the clear countdown now (works with `autoclear` off; not cancelled when TPS recovers, only by `/zc:lag cancel`) |
 | `/zc:lag cancel` | operators | Cancel a running countdown (starts the 5 min cooldown) |
-| `/zc:lagmodules [module] [on\|off]` | operators | Open the modules menu, or turn one module on or off |
+| `/zc:lagmodules [module] [on\|off]` | operators | Open the modules menu (categories, then switches), or turn one module on or off |
 
 ## Tags
 | Tag | On | Effect |
