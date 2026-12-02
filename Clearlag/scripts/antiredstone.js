@@ -4,6 +4,7 @@
 // player in all dimensions every 2 seconds (and filled the world with air on an empty server). This version checks only each
 // player's own dimension, every 5 seconds, time-sliced with runJob, and does nothing while nobody is online.
 import { world, system, BlockPermutation } from "@minecraft/server";
+import { tagged } from "./style.js";
 
 const MAX_CHAIN = 30;       // longest allowed connected redstone line
 const NEAR_RANGE = 16;      // blocks around each player (x/z); y is +-8
@@ -60,7 +61,7 @@ function* checkNearPlayer(player, dim) {
     }
     // one message per sweep (a long line is removed block by block, which used to send one message per block)
     if (removed && player.isValid) {
-        try { player.sendMessage(`§cRedstone line too long (over ${MAX_CHAIN}) at ${first}: removed ${removed} block${removed === 1 ? "" : "s"}.`); } catch { }
+        try { player.sendMessage(tagged(`§cRedstone line too long (over ${MAX_CHAIN}) at ${first}: removed ${removed} block${removed === 1 ? "" : "s"}.`)); } catch { }
     }
 }
 

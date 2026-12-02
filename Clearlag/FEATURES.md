@@ -1,4 +1,4 @@
-# Clearlag 1.7.1
+# Clearlag 1.8.0
 
 Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and removes over-long redstone lines. TPS is measured from real time.
 
@@ -29,6 +29,9 @@ Never cleared: players, thrown tridents, villagers, zombie villagers, wandering 
 | --- | --- | --- |
 | `zc:lag_alert` | player | Receives low-TPS and mob-cap alerts (also in the AdminTools bitmask `zc:p.<hex>`, bit 10) |
 | `zc:keep` | mob | Never removed by the mob cap |
+
+## Staff log
+Staff actions (`/zc:lag clear`, `cancel` and `tp`, and module switches) are sent to Essentials as the `zc:audit` script event, so they show up as STAFF lines in its logs viewer and, with its `console` module on, in the server console and ContentLog file. Without Essentials the pack writes the same line to the server console itself (`[Clearlag] STAFF <who> ...`).
 
 ## Storage
 World property `wl:modules`.
