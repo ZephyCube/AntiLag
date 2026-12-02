@@ -1,6 +1,6 @@
 <p align="center"><img src="logo.png" alt="ZephyCube" width="160"></p>
 
-# Clearlag v1.7.1
+# Clearlag v1.8.0
 
 Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and removes over-long redstone lines. TPS is measured from real time.
 
@@ -9,7 +9,7 @@ Finds laggy chunks, caps mobs per chunk, clears mobs and items on low TPS and re
 
 ## Install
 
-Download `Clearlag-v1.7.1-BP.mcaddon` (behavior pack; this add-on has no resource pack) or `Clearlag-v1.7.1.mcpack` from the Releases page and open it. Or install by hand: copy the `Clearlag` folder into your world's `behavior_packs` folder and add its `uuid` and `version` (from `manifest.json`) to the world's `world_behavior_packs.json`. Needs `@minecraft/server` 2.8.0 and `@minecraft/server-ui` 2.0.0.
+Download `Clearlag-v1.8.0-BP.mcaddon` (behavior pack; this add-on has no resource pack) or `Clearlag-v1.8.0.mcpack` from the Releases page and open it. Or install by hand: copy the `Clearlag` folder into your world's `behavior_packs` folder and add its `uuid` and `version` (from `manifest.json`) to the world's `world_behavior_packs.json`. Needs `@minecraft/server` 2.8.0 and `@minecraft/server-ui` 2.0.0.
 
 ## Features (modules)
 `/zc:lagmodules` opens a menu of categories (Alerts, Clearing, Redstone); pick one to get a switch per module in it (from the console it lists them); `/zc:lagmodules <module> on|off` also works. Saved in the world. Its permission tags show up in the Essentials `/zc:perms` menu and its menu in `/zc:modules` (when Essentials is installed).
@@ -38,6 +38,9 @@ Never cleared: players, thrown tridents, villagers, zombie villagers, wandering 
 | --- | --- | --- |
 | `zc:lag_alert` | player | Receives low-TPS and mob-cap alerts (also in the AdminTools bitmask `zc:p.<hex>`, bit 10) |
 | `zc:keep` | mob | Never removed by the mob cap |
+
+## Staff log
+Staff actions (`/zc:lag clear`, `cancel` and `tp`, and module switches) are sent to Essentials as the `zc:audit` script event, so they show up as STAFF lines in its logs viewer and, with its `console` module on, in the server console and ContentLog file. Without Essentials the pack writes the same line to the server console itself (`[Clearlag] STAFF <who> ...`).
 
 ## Storage
 World property `wl:modules`.
